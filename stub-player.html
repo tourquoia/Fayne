@@ -19,6 +19,9 @@ template skips that, the course is then missed by every later template round, an
      (it prints RECOVERED). Handing back the product file too is optional. Never hand back a hand-edited copy of this template.
   To update an existing course: edit the data region of its product file, run step 4. Check anything at any time: build.py --check.
   A loose copy someone already made (still has the slot marker comments):  build.py --adopt <File.html>
+3-5-65 (GLOBAL): TV REMOTE FIX FOR ALL BROWSERS. The 3-5-64 slider fix only worked inside the Android app (it checked for FayneMini), so a TV opening the website still got trapped on the speed slider. Replaced the tvFocus style + tvKeys script (3-5-64) with the D-pad navigation block (search "TV / D-PAD NAVIGATION", styles tvNavCss, script tvNavJs): Up/Down/Left/Right move the yellow ring spatially between controls in every browser; on a slider Left/Right change it directly (no OK needed) and Up/Down move on to the next control. Nothing else changed from 3-5-64 (speed ceiling 3x, clitic variant kept).
+3-5-64 (GLOBAL): TV REMOTE + SPEED CEILING 3x. (TV: thick yellow focus ring, search tvFocus; inside the Android app Up/Down on a slider move to the next control, search tvKeys.) SPEED CEILING 3x. The three speed sliders (rateSlider, drillRateSlider, drillSrcRateSlider) now go 0.6 to 3 (was 0.6 to 1.4), the speech clamp in speak() is 3 (search "3-5-64"), and saved per-language speeds up to 3 are accepted. The master slider is unchanged (x0.85 to x1.15 of each language's own speed, result kept inside 0.6-3). Rebuild all courses with build.py so every page picks it up.
+3-5-63 (GLOBAL): CLITIC VARIANT. A row may carry ONE clitic variant: the same sentence with the object pronoun (clitic) in its other natural place (Spanish 'Lo voy a hacer.' normal, 'Voy a hacerlo.' variant; Italian 'Lo voglio fare.' / 'Voglio farlo.'; Portuguese needs a native check). Course flag clitPairs (default off). Sheet data: clitic {rowIdx:{lang:text}} and latnClitic {rowIdx:{lang:text}} (one string each), TARGET language only. Playback is the casual pattern: [source once] [normal target x2] [the word 'variant' said in the TARGET language] [clitic variant x2]; the source audio never repeats. Label words: CLIT_LABEL_DEFAULTS / course.clitLabels; a language with no word yet falls back to the English 'Variant' (Master Course Template -22, Language Catalog column L holds the same words). CALLBACKS play the regular form, then label + variant. ONE ALTERNATE TYPE PER ROW: a gender set wins over a casual or clitic cell, a casual cell wins over a clitic cell; the loser is ignored and a console warning is printed (the spreadsheet build must stop and flag such rows). Implementation: a clitic entry is built like a casual entry (isCasual:true plus isClit:true, label in casualLabel), so every casual code path (playback, Practice, callbacks, recall grouping) serves it unchanged. Not built: spreadsheet-loader support for '<Language> Clitic Variant' columns (stub-player loader; it does not read Casual columns either), MP3 Maker support (it does not do variants or casual either). Search "3-5-63".
 3-5-62 (GLOBAL): VERSION RULE CHANGED. N goes up only when ALL web apps are updated (global template change or new template); one-course, index-only or MP3Maker-only work keeps the current number. A letter on a zip name (3-5-61b) is just the owner's save suffix, not a version. arch/index.html and arch/index2.html (hand-kept) show the build number bold at the bottom right (#appVersionBadge, same look as the players); on EVERY zip build set it to the template version (template_arch_3-5-62 -> v3.5.62) and check it. Full wording: rule 4 in the build kit README.
 3-5-61 RC7: the language-picker page (and the multi-language setup page) now has the Home button (house + back arrow) at its top left, same look as in the player card; it goes to index.html. Search "3-5-61 RC7".
 3-5-61 INDEX: arch/index.html now switches to the phone's language (script 'INDEX LANGUAGE' before the closing body tag; test with index.html?lang=es). arch/index2.html is NO LONGER a clone of index.html (the 3-5-57 sync rule is void): it is a hand-kept folder listing (like FTP) of the site's files via GitHub's API, for opening pages not linked from index.html.
@@ -166,7 +169,7 @@ RULES FOR ANYONE (OR ANY CLAUDE) EDITING OR REPLACING THIS TEMPLATE:
 =====================================================================
 -->
 <!-- build:JysnMlnrMthd -->
-<!-- template_arch_3-5-62 + stub-player.product (0 patch(es)) -->
+<!-- template_arch_3-5-65 + stub-player.product (0 patch(es)) -->
 <!DOCTYPE html>
 <html lang="en" translate="no" class="notranslate">
 <head>
@@ -1401,7 +1404,7 @@ html[data-theme="dark"] .arch-foot{ background:url(arch-2.png) right bottom / au
 </style>
 </head>
 <body>
-<div id="appVersionBadge" aria-hidden="true" translate="no">v3.5.62</div>
+<div id="appVersionBadge" aria-hidden="true" translate="no">v3.5.65</div>
 <script>/* 3-5-26-1: if the build never ran on this file, the version token is still in the label -> say so in red instead of showing the raw token. (Token is split here so the build does not rewrite it.) */
 (function(){ try{ var b=document.getElementById('appVersionBadge'); if(b && b.textContent.indexOf('__APP_'+'VERSION__')>-1){ b.textContent='UNBUILT COPY - no product file'; b.style.color='#d92d20'; b.style.fontWeight='800'; b.style.textShadow='none'; } }catch(e){} })();
 </script>
@@ -1705,12 +1708,12 @@ html[data-theme="dark"] .arch-foot{ background:url(arch-2.png) right bottom / au
           <div class="speed-grid" id="speedGrid">
             <div class="speed-col src" id="speedColSrc">
               <div class="speed-name speed-lang-name" id="speedNameSrc"></div>
-              <input type="range" id="drillSrcRateSlider" min="0.6" max="1.4" step="0.05" value="1.15">
+              <input type="range" id="drillSrcRateSlider" min="0.6" max="3" step="0.05" value="1.15">
               <span class="speed-val" id="drillSrcRateVal">1.15×</span>
             </div>
             <div class="speed-col tgt" id="speedColTgt">
               <div class="speed-name speed-lang-name" id="speedNameTgt"></div>
-              <input type="range" id="drillRateSlider" min="0.6" max="1.4" step="0.05" value="0.92">
+              <input type="range" id="drillRateSlider" min="0.6" max="3" step="0.05" value="0.92">
               <span class="speed-val" id="drillRateVal">0.92×</span>
             </div>
           </div>
@@ -1771,7 +1774,7 @@ html[data-theme="dark"] .arch-foot{ background:url(arch-2.png) right bottom / au
     <button class="toggle-pill" data-val="judge">Your turn</button>
   </div>
   <div id="listenNote"></div>
-  <input type="range" id="rateSlider" min="0.6" max="1.4" step="0.05" value="0.92">
+  <input type="range" id="rateSlider" min="0.6" max="3" step="0.05" value="0.92">
   <span id="rateVal">0.92×</span>
 </div>
 
@@ -2570,6 +2573,17 @@ async function speakCasualLabel(entry, lang, token, uri, pitch){
   await speak(entry.casualLabel, lang, token, uri, pitch);
   if(token!==S.token) return;
   await sleep(450, token);
+}
+// 3-5-63: CLITIC VARIANT LABEL (course.clitPairs). The word 'variant' said in the TARGET language before the clitic variant (same rule as the casual label).
+// PROPOSED words, owner/native check pending (Master Course Template -22, Language Catalog column L). A language not listed falls back to the English 'Variant'.
+// A course can add or override with  clitLabels:{ code:'word' }.
+const CLIT_LABEL_DEFAULTS = { en:'Variant', es:'Variante', pt:'Variante', it:'Variante', fr:'Variante', de:'Variante', ro:'Variant\u0103', pl:'Wariant', cs:'Varianta', sk:'Variant', sv:'Variant',
+  ru:'\u0412\u0430\u0440\u0438\u0430\u043d\u0442', uk:'\u0412\u0430\u0440\u0456\u0430\u043d\u0442', el:'\u03a0\u03b1\u03c1\u03b1\u03bb\u03bb\u03b1\u03b3\u03ae', ja:'\u30d0\u30ea\u30a8\u30fc\u30b7\u30e7\u30f3',
+  zh:'\u53d8\u4f53', yue:'\u8b8a\u9ad4', vi:'Bi\u1ebfn th\u1ec3' };
+function clitLabelFor(tgtCode){
+  const cl = currentCourse().clitLabels || {};
+  const base = String(tgtCode||'').split('-')[0];
+  return cl[tgtCode] || cl[base] || CLIT_LABEL_DEFAULTS[tgtCode] || CLIT_LABEL_DEFAULTS[base] || CLIT_LABEL_DEFAULTS.en;
 }
 function sSay(entry){ return entry.sourceSpoken || entry.source; }
 function escapeHtml(s){
@@ -3753,6 +3767,12 @@ function buildActiveLines(){
       const casualRaw = (cp && sh.casual && sh.casual[ri]) ? trimmed(sh.casual[ri][S.tgtCode]) : '';
       if(casualRaw && hasSet && typeof console!=='undefined') console.warn('Casual cell ignored: row '+ri+' also has a gender variant (one alternate type per row).');
       const hasCasual = !!(casualRaw && !hasSet && casualRaw !== trimmed(rawTarget));
+      // 3-5-63: CLITIC VARIANT (course flag clitPairs). sh.clitic[ri][lang] = one string; sh.latnClitic[ri][lang] = its Latin display text. Target language only.
+      // One alternate type per row: a gender set or a casual form on the row wins and the clitic cell is ignored.
+      const clp = !!course.clitPairs;
+      const clitRaw = (clp && sh.clitic && sh.clitic[ri]) ? trimmed(sh.clitic[ri][S.tgtCode]) : '';
+      if(clitRaw && (hasSet || hasCasual) && typeof console!=='undefined') console.warn('Clitic variant cell ignored: row '+ri+' also has a '+(hasSet ? 'gender variant' : 'casual form')+' (one alternate type per row).');
+      const hasClit = !!(clitRaw && !hasSet && !hasCasual && clitRaw !== trimmed(rawTarget));
       const mkCasual = ()=>{
         const c = stripTags(casualRaw);
         let shownC = c.clean;
@@ -3770,6 +3790,28 @@ function buildActiveLines(){
           isVariant: false,
           isCasual: true,
           casualLabel: casualLabelFor(S.tgtCode),
+          skipSrcAudio: true,   // the source line was already heard before the normal form
+          rcSource: base.rcSource, rcSourceSpoken: base.rcSourceSpoken,
+        });
+      };
+      const mkClit = ()=>{   // 3-5-63: built like mkCasual (isCasual:true so every casual path serves it); the label is the clitic 'variant' word
+        const c = stripTags(clitRaw);
+        let shownC = c.clean;
+        const lcRaw = (sh.latnClitic && sh.latnClitic[ri]) ? sh.latnClitic[ri][S.tgtCode] : '';
+        const lcTxt = lcRaw ? stripTags(lcRaw).clean : '';
+        if(S.latnShow && lcTxt) shownC = lcTxt;
+        const base = mkEntry(null);
+        return Object.assign({}, base, {
+          tone: c.tags[0] || base.tone,
+          target: withNote(shownC, S.tgtCode, row),
+          targetSpoken: c.spoken,
+          targetNative: withNote(c.clean, S.tgtCode, row),
+          targetLatn: lcTxt ? withNote(lcTxt, S.tgtCode, row) : '',
+          genderForm: undefined, genderLabel: undefined,
+          isVariant: false,
+          isCasual: true,
+          isClit: true,
+          casualLabel: clitLabelFor(S.tgtCode),
           skipSrcAudio: true,   // the source line was already heard before the normal form
           rcSource: base.rcSource, rcSourceSpoken: base.rcSourceSpoken,
         });
@@ -3810,7 +3852,7 @@ function buildActiveLines(){
         };
       };
       if(hasSet){ list.push(mkEntry(0)); if(exists(1)) list.push(mkEntry(1)); if(exists(2)) list.push(mkEntry(2)); }
-      else { list.push(mkEntry(null)); if(hasCasual) list.push(mkCasual()); }
+      else { list.push(mkEntry(null)); if(hasCasual) list.push(mkCasual()); else if(hasClit) list.push(mkClit()); }
     });
     if(rc && rc.needFrame) recallAddFrames(list, rc);   // 3-5-33: classic lesson 1 gets "how do you say" as first and last line
     if(rc && rc.frames3) recallAddFrames3(list, rc);   // 3-5-35: lesson 1 with callback symbols gets three taught frames at the top
@@ -6375,7 +6417,7 @@ function previewVoice(uri, langCode, btn, pitch){
 }
 function speak(text, langCode, token, voiceURI, pitch, retryCount, rate){
   retryCount = retryCount || 0;
-  const RATE = Math.min(1.4, Math.max(0.6, (rate || S.rate) * (S.master || 1)));   // 3-5-61: master speed x each language's own speed, kept inside the sliders' 0.6-1.4 range      // 3-5-25: source-language lines pass S.srcRate; everything else uses the target speed
+  const RATE = Math.min(3, Math.max(0.6, (rate || S.rate) * (S.master || 1)));   // 3-5-64: ceiling raised 1.4 -> 3 (sliders now 0.6-3). 3-5-61: master speed x each language's own speed, kept inside the sliders' range      // 3-5-25: source-language lines pass S.srcRate; everything else uses the target speed
   return new Promise(resolve=>{
     if(!text || !window.speechSynthesis){ resolve(); return; }
     // PERMANENT FIX v5 (2026-09): v3/v4 assumed the corruption was tied to
@@ -7445,7 +7487,7 @@ const DEFAULT_SRC_RATE = 1.15, DEFAULT_TGT_RATE = 0.92;   // 3-5-59 RC3: source 
 function speedKey(code){ return 'speed_' + code; }
 function readLangSpeed(code){
   if(!code) return null;
-  try{ const v = parseFloat(localStorage.getItem(speedKey(code))); if(isFinite(v) && v >= 0.6 && v <= 1.4) return v; }catch(e){}
+  try{ const v = parseFloat(localStorage.getItem(speedKey(code))); if(isFinite(v) && v >= 0.6 && v <= 3) return v; }catch(e){}
   return null;
 }
 function saveLangSpeed(code, v){
@@ -7581,6 +7623,8 @@ document.addEventListener('keydown', e=>{
      genderTargetOnly: true (3-5-44) with genderPairs: variants are used only when their language is the TARGET (never on the source side). For courses where only one language is gendered. Never patch the template for this.
      casualPairs: true      (3-5-58) casual alternate. Per sheet: casual {rowIdx:{lang:text}}, optional latnCasual. Plays the normal line, then says 'casual' in the TARGET language, then the casual line.
                             Callbacks play both. One alternate type per row (a gender set wins). Labels: CASUAL_LABEL_DEFAULTS / course.casualLabels. The spreadsheet loader fills these from "<Language> Casual" (and "<Latin> Casual").
+     clitPairs: true        (3-5-63) clitic variant (es 'Lo voy a hacer.' / 'Voy a hacerlo.'). Per sheet: clitic {rowIdx:{lang:text}}, optional latnClitic. Plays the normal line, then says 'variant' in the TARGET language,
+                            then the variant line. Callbacks play both. One alternate type per row (gender set, then casual, then clitic). Labels: CLIT_LABEL_DEFAULTS / course.clitLabels.
      genderPairs: true      (3-5-14) gender variants. Per sheet: mainForm {rowIdx:'m'|'f'}, variants {rowIdx:{lang:[v1,v2]}},
                             optional latnVar. The normal column is the line as the speaker says it; variants are the other
                             forms (v1 = other binary form, v2 = neutral). Plays main form, then each variant, saying
@@ -9550,6 +9594,177 @@ function uiRefresh(force){
   window.addEventListener('resize',function(){ refitPtHint(); });
 })();
 </script>
+<!-- 3-5-65 ===================== TV / D-PAD NAVIGATION (remote with 4 arrows + OK; works in ANY browser, not only the Android app) ===================== -->
+<style id="tvNavCss">
+/* Bright, bold focus ring. Yellow with a thin black inner line so it shows on light AND dark pages. */
+html.tv-nav *:focus, *:focus-visible{
+  outline:6px solid #FFE600 !important;
+  outline-offset:2px !important;
+  box-shadow:0 0 0 2px #000 !important;
+}
+html.tv-nav body:focus, html.tv-nav [tabindex="-1"]:focus, body:focus-visible, [tabindex="-1"]:focus-visible{ outline:none !important; box-shadow:none !important; }
+/* tick boxes / sliders: light up the whole row too, so the ring is easy to spot */
+html.tv-nav label:has(> input:focus), html.tv-nav .speed-col:has(input:focus){
+  outline:6px solid #FFE600 !important; outline-offset:3px !important; border-radius:10px; box-shadow:0 0 0 2px #000 !important;
+}
+/* a slider that is being adjusted (after OK) looks clearly different */
+input[type=range].tv-editing{
+  outline:6px solid #FFE600 !important; box-shadow:0 0 0 3px #000, 0 0 0 12px #FFE600 !important; accent-color:#000;
+}
+#tvHint{
+  position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:2147483000;
+  background:#000; color:#FFE600; border:3px solid #FFE600; border-radius:14px;
+  padding:10px 18px; font:700 18px/1.3 'Inter',system-ui,sans-serif; text-align:center; display:none; max-width:92vw;
+}
+#tvHint.show{ display:block; }
+</style>
+<script id="tvNavJs">
+(function(){
+  'use strict';
+  var root = document.documentElement;
+  var FOCUSABLE = 'a[href],button,input,select,textarea,summary,[tabindex]';
+  var editing = null;
+
+  /* hint bubble shown while a slider is being adjusted */
+  var hint = document.createElement('div');
+  hint.id = 'tvHint';
+  hint.textContent = '\u25C0  \u25B6  change the speed   \u00B7   OK or \u25B2 \u25BC when done';
+  document.body.appendChild(hint);
+
+  /* the yellow ring only shows for remote/keyboard use, never after a touch or mouse click */
+  function tvOn(){ root.classList.add('tv-nav'); }
+  function tvOff(){ root.classList.remove('tv-nav'); }
+  document.addEventListener('touchstart', tvOff, true);
+  document.addEventListener('mousedown', tvOff, true);
+
+  /* things that act like buttons but are not <button> (lesson list rows, the word card) become focusable */
+  function tagClickables(){
+    var n = document.querySelectorAll('.home-dropdown-item:not([tabindex]), .stage:not([tabindex])');
+    for(var i=0;i<n.length;i++){ n[i].setAttribute('tabindex','0'); n[i].setAttribute('role','button'); }
+  }
+  tagClickables();
+  var tagTimer = 0;
+  new MutationObserver(function(){ if(tagTimer) return; tagTimer = setTimeout(function(){ tagTimer = 0; tagClickables(); }, 120); })
+    .observe(document.body, {childList:true, subtree:true});
+
+  function inClosedDetails(el){
+    var c = el;
+    for(var p = el.parentElement; p; c = p, p = p.parentElement){
+      if(p.tagName === 'DETAILS' && !p.open && !(c.tagName === 'SUMMARY' && c.parentElement === p)) return true;
+    }
+    return false;
+  }
+  function eligible(el){
+    if(!el || el.disabled) return false;
+    if(el.tagName === 'INPUT' && el.type === 'hidden') return false;
+    if(el.getAttribute('tabindex') === '-1') return false;
+    if(el.classList && el.classList.contains('stage') && !el.classList.contains('tap-pause')) return false;
+    if(inClosedDetails(el)) return false;
+    var r = el.getBoundingClientRect();
+    if(r.width < 6 || r.height < 6) return false;
+    var cs = getComputedStyle(el);
+    if(cs.visibility === 'hidden' || cs.display === 'none' || parseFloat(cs.opacity) === 0) return false;
+    return true;
+  }
+  function scope(){
+    var open = document.querySelectorAll('.sg-overlay.open');
+    return open.length ? open[open.length-1] : document;
+  }
+  function focusables(){
+    var all = scope().querySelectorAll(FOCUSABLE), out = [];
+    for(var i=0;i<all.length;i++) if(eligible(all[i])) out.push(all[i]);
+    return out;
+  }
+  function show(el){
+    try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); }
+    var r = el.getBoundingClientRect(), h = window.innerHeight, m = 70;
+    if(r.top < m || r.bottom > h - m || r.left < 0 || r.right > window.innerWidth){
+      el.scrollIntoView({block:'center', inline:'nearest'});
+    }
+  }
+  function focusFirst(){
+    var l = focusables(), best = null, bt = Infinity;
+    for(var i=0;i<l.length;i++){
+      var r = l[i].getBoundingClientRect();
+      if(r.bottom < 0 || r.top > window.innerHeight) continue;
+      if(r.top < bt){ bt = r.top; best = l[i]; }
+    }
+    if(!best) best = l[0];
+    if(best) show(best);
+  }
+  function move(dir){
+    var cur = document.activeElement;
+    if(!cur || cur === document.body || cur === root || !eligible(cur) || (scope() !== document && !scope().contains(cur))){ focusFirst(); return; }
+    var c = cur.getBoundingClientRect(), cx = c.left + c.width/2, cy = c.top + c.height/2;
+    var list = focusables(), best = null, bs = Infinity;
+    for(var i=0;i<list.length;i++){
+      var el = list[i];
+      if(el === cur || cur.contains(el) || el.contains(cur)) continue;
+      var r = el.getBoundingClientRect(), rx = r.left + r.width/2, ry = r.top + r.height/2, ok, prim, gap, off, pc;
+      if(dir === 'right'){ ok = rx > cx + 1 && r.right > c.right + 1; prim = Math.max(0, r.left - c.right); pc = rx - cx; gap = Math.max(0, r.top - c.bottom, c.top - r.bottom); off = Math.abs(ry - cy); }
+      else if(dir === 'left'){ ok = rx < cx - 1 && r.left < c.left - 1; prim = Math.max(0, c.left - r.right); pc = cx - rx; gap = Math.max(0, r.top - c.bottom, c.top - r.bottom); off = Math.abs(ry - cy); }
+      else if(dir === 'down'){ ok = ry > cy + 1 && r.bottom > c.bottom + 1; prim = Math.max(0, r.top - c.bottom); pc = ry - cy; gap = Math.max(0, r.left - c.right, c.left - r.right); off = Math.abs(rx - cx); }
+      else { ok = ry < cy - 1 && r.top < c.top - 1; prim = Math.max(0, c.top - r.bottom); pc = cy - ry; gap = Math.max(0, r.left - c.right, c.left - r.right); off = Math.abs(rx - cx); }
+      if(!ok) continue;
+      var s = prim + pc*0.1 + gap*4 + off*0.6;
+      if(s < bs){ bs = s; best = el; }
+    }
+    if(best) show(best);
+    else if(dir === 'down') window.scrollBy(0, 160);
+    else if(dir === 'up') window.scrollBy(0, -160);
+  }
+
+  function startEdit(el){
+    editing = el; el.classList.add('tv-editing'); hint.classList.add('show');
+  }
+  function stopEdit(){
+    if(editing) editing.classList.remove('tv-editing');
+    editing = null; hint.classList.remove('show');
+  }
+  document.addEventListener('focusout', function(e){ if(editing && e.target === editing) stopEdit(); }, true);
+
+  var DIR = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', Up:'up', Down:'down', Left:'left', Right:'right'};
+  document.addEventListener('keydown', function(e){
+    if(e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var k = e.key, t = e.target, dir = DIR[k];
+    var isBack = (k === 'Escape' || k === 'GoBack' || k === 'BrowserBack' || e.keyCode === 4);
+    var isOK = (k === 'Enter' || k === 'Select' || e.keyCode === 13 || e.keyCode === 23);
+    if(!dir && !isOK && !isBack) return;
+    tvOn();
+    /* 3-5-65: on a slider, Left/Right change it directly (no OK needed); Up/Down always move on to the next control */
+    if(t && t.tagName === 'INPUT' && t.type === 'range' && (dir === 'left' || dir === 'right')) return;
+
+    /* slider being adjusted: left/right change it, everything else lets go */
+    if(editing){
+      if(dir === 'left' || dir === 'right') return;          // native slider step
+      if(isOK || isBack){ e.preventDefault(); e.stopImmediatePropagation(); stopEdit(); return; }
+      if(dir){ stopEdit(); }                                   // up/down: leave the slider and move on (falls through)
+    }
+    if(!dir && !isOK) return;
+
+    if(t && t.tagName === 'TEXTAREA') return;
+    if(t && t.tagName === 'INPUT' && /^(text|search|email|url|tel|password|number)$/.test(t.type) && (dir === 'left' || dir === 'right')) return;
+    if(t && t.isContentEditable && dir) return;
+
+    if(dir){
+      e.preventDefault(); e.stopImmediatePropagation();
+      move(dir);
+      return;
+    }
+    /* OK button */
+    if(!t || t === document.body) return;
+    if(t.tagName === 'INPUT' && t.type === 'checkbox'){ e.preventDefault(); e.stopImmediatePropagation(); t.click(); return; }
+    if(t.tagName === 'SELECT'){
+      e.preventDefault(); e.stopImmediatePropagation();
+      try{ t.showPicker(); }catch(err){ try{ t.dispatchEvent(new MouseEvent('mousedown',{bubbles:true})); }catch(e2){} }
+      return;
+    }
+    if(t.tagName === 'SUMMARY'){ e.preventDefault(); e.stopImmediatePropagation(); var d = t.parentElement; if(d) d.open = !d.open; return; }
+    if(t.getAttribute && t.getAttribute('role') === 'button' && t.tagName !== 'BUTTON'){ e.preventDefault(); e.stopImmediatePropagation(); t.click(); return; }
+  }, true);
+})();
+</script>
+<!-- ===================== END TV / D-PAD NAVIGATION ===================== -->
 <script type="text/plain" id="productsrc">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</script>
 </body>
 </html>

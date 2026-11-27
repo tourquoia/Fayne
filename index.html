@@ -1786,6 +1786,34 @@ if(n){var sub=document.querySelector('#installBtn .sub');if(sub)sub.style.displa
   el.setAttribute('data-label',lab);el.setAttribute('aria-label',lab+suf);});}
 }catch(e){}})();
 </script>
-<div id="appVersionBadge" aria-hidden="true" translate="no">v3.5.62</div>
+<div id="appVersionBadge" aria-hidden="true" translate="no">v3.5.65</div>
+<style id="tvFocus">
+/* 3-5-64: TV remote / keyboard focus. Thick yellow ring (black just inside it) so the selected item shows on the orange pages. */
+:focus-visible, html.kbd :focus{ outline:6px solid #FFD400 !important; outline-offset:3px !important; box-shadow:0 0 0 3px #1a1a1a !important; }
+</style>
+<script id="tvKeys">
+/* 3-5-64: TV remote. Any arrow/Enter key turns the yellow ring on (html.kbd); a tap turns it off again.
+   Inside the Android app only: Up/Down on a slider move to the neighbouring control instead of nudging the slider
+   (that trapped the cursor); Left/Right still change the slider. */
+(function(){
+  var de = document.documentElement;
+  var inApp = /FayneMini/.test(navigator.userAgent);
+  var navKeys = {ArrowUp:1, ArrowDown:1, ArrowLeft:1, ArrowRight:1, Enter:1, Tab:1};
+  document.addEventListener('keydown', function(e){
+    if(navKeys[e.key]) de.classList.add('kbd');
+    if(!inApp) return;
+    if(e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    var t = e.target;
+    if(!t || t.tagName !== 'INPUT' || t.type !== 'range') return;
+    var all = Array.prototype.slice.call(document.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]'));
+    var list = all.filter(function(el){ return !el.disabled && el.tabIndex >= 0 && el.getClientRects().length > 0; });
+    var i = list.indexOf(t);
+    if(i < 0) return;
+    var next = list[i + (e.key === 'ArrowDown' ? 1 : -1)];
+    if(next){ e.preventDefault(); e.stopPropagation(); try{ next.focus(); next.scrollIntoView({block:'center'}); }catch(err){} }
+  }, true);
+  document.addEventListener('pointerdown', function(){ de.classList.remove('kbd'); }, true);
+})();
+</script>
 </body>
 </html>
