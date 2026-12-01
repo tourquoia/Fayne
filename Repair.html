@@ -20,7 +20,7 @@ you at runtime.
 =====================================================================
 -->
 <!-- build:JysnMlnrMthd -->
-<!-- template_arch_3-5-65 + Repair.product (0 patch(es)) -->
+<!-- template_arch_3-5-66 + Repair.product (0 patch(es)) -->
 <!DOCTYPE html>
 <html lang="en" translate="no" class="notranslate">
 <head>
@@ -789,6 +789,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .auto-next{ display:none; align-items:center; gap:7px; margin:8px auto 0; font-size:12.5px; font-weight:600; line-height:1.3; color:var(--ink-soft); cursor:pointer; justify-content:center; }
   .auto-next input{ width:17px; height:17px; margin:0; flex:none; accent-color:var(--amber, #F05A22); }
   .stage.judge-mode .auto-next{ display:inline-flex; }
+  /* 3-5-66: Hard mode tick, one slim line under the top row (no change to the rows above it) */
+  .hard-mode{ display:flex; align-items:center; gap:7px; margin:5px 2px 0; font-size:12px; font-weight:600; line-height:1.2; color:var(--ink-soft); cursor:pointer; }
+  .hard-mode input{ width:16px; height:16px; margin:0; flex:none; accent-color:var(--amber, #F05A22); }
+  .hard-mode.hidden{ display:none !important; }
   /* 3-5-48: one-line reminder that speech recognition is only a second opinion (Your turn mode only, dismissible) */
   .sr-note{ display:none; align-items:center; justify-content:center; gap:6px; margin:6px auto 0; max-width:92%; font-size:11px; line-height:1.3; color:var(--ink-soft); text-align:center; }
   .stage.judge-mode .sr-note:not(.gone){ display:flex; }
@@ -1209,7 +1213,7 @@ html[data-theme="dark"] .arch-foot{ background:url(arch-2.png) right bottom / au
 </style>
 </head>
 <body>
-<div id="appVersionBadge" aria-hidden="true" translate="no">v3.5.65</div>
+<div id="appVersionBadge" aria-hidden="true" translate="no">v3.5.66</div>
 <script>/* 3-5-26-1: if the build never ran on this file, the version token is still in the label -> say so in red instead of showing the raw token. (Token is split here so the build does not rewrite it.) */
 (function(){ try{ var b=document.getElementById('appVersionBadge'); if(b && b.textContent.indexOf('__APP_'+'VERSION__')>-1){ b.textContent='UNBUILT COPY - no product file'; b.style.color='#d92d20'; b.style.fontWeight='800'; b.style.textShadow='none'; } }catch(e){} })();
 </script>
@@ -1356,6 +1360,7 @@ html[data-theme="dark"] .arch-foot{ background:url(arch-2.png) right bottom / au
       </div>
       </div>
     </div>
+    <label class="hard-mode" id="hardModeLabel" title="Harder recall: callbacks never reach back only 1-5 lines, and there are more of them"><input type="checkbox" id="hardModeToggle"><span>Hard mode: more recall, no quick echoes</span></label>
     </div>  <!-- /top-group -->
     <div class="stage">
       <div class="speaker-tag" id="speakerTag">&nbsp;</div>
@@ -1964,7 +1969,8 @@ function guessVoiceGender(voice){
 // build.py refuses to build if the two numbers differ.
 const MP3_PLAYBACK_REV = 1;
 const RECALL_CFG = { rWindow:5, shortWords:7, longWords:12, thinkBaseMs:3000, thinkPerWordMs:500, thinkMaxMs:7000, recentCap:20, resumeMs:15000, keepMs:120000,
-                     l1Look:8, l1WordMax:2, l1SentMin:3, l1SentMax:6 };   // 3-5-35: lesson-1 frames (see "LESSON 1 OPTIONS")
+                     l1Look:8, l1WordMax:2, l1SentMin:3, l1SentMax:6,
+                     hardEvery:6 };   // 3-5-66: Hard mode adds a callback after this many dialogue lines without one   // 3-5-35: lesson-1 frames (see "LESSON 1 OPTIONS")
 const RECALL_KEY = APP_ID + ':recall';
 // "How do you say" in each language, written WITHOUT closing punctuation (it is followed by the phrase). Languages marked in
 // HDYS_NEEDS_CHECK are drafts: have a native speaker confirm them before shipping. An empty string = no draft yet = recall stays off for that language.
@@ -2089,6 +2095,23 @@ function recallGroups(list, sheetIdx, lessonNum){
   }
   return out;
 }
+function recallAddHard(list, ctx){   // 3-5-66: Hard mode = more callbacks. An extra marker (kind 'H') after every hardEvery dialogue lines that have none; marker rows and frames reset the count.
+  if(!ctx || !hardModeOn()) return;
+  if(ctx.num === 1 && !ctx.frames3) return;   // same rule as recallMakeMarker
+  const gap = Math.max(3, recallCfg().hardEvery || 6), out = []; let since = 0;
+  for(let i = 0; i < list.length; i++){
+    const e = list[i], nx = list[i + 1];
+    out.push(e);
+    if(e.recall){ since = 0; continue; }
+    if(e.srcOnly || e.isVariant || e.isCasual || !e.source || !e.target) continue;
+    since++;
+    if(since >= gap && nx && !nx.isVariant && !nx.isCasual && !nx.recall){
+      out.push({recall:true, kind:'H', pNum:0, rid:100000 + i, speaker:'', tone:'', source:'', target:''});
+      since = 0;
+    }
+  }
+  list.length = 0; out.forEach(x => list.push(x));
+}
 function recallAddFrames(list, ctx){
   // 3-5-33: lesson 1 ALWAYS gets it (no check for it being present already). Old note: lesson 1 never teaches "how do you say" -> add it as the FIRST and LAST line of the lesson (source + target), read by the first
   // character's voice (whatever voice is available). No symbol and no sheet edit needed.
@@ -2196,6 +2219,14 @@ function recallResolve(entry){
   const rw = (entry.kind === 'R' && entry.pNum > 0) ? entry.pNum : cfg.rWindow;   // 3-5-37: numbered R = its own window
   const R = here.slice(-rw), L = here.slice(0, Math.max(0, here.length - cfg.rWindow));
   let pick = null;
+  if(hardModeOn()){   // 3-5-66: never a phrase from the last rWindow heard; older ones in this lesson + earlier lessons; none = skip the marker
+    if(entry.kind === 'P' && num > 1){
+      pick = recallChoose(prefer(recallPrevGroups(course, num, entry.pNum)));
+      if(!pick && entry.pNum) pick = recallChoose(prefer(recallPrevGroups(course, num, 0)));
+    }
+    if(!pick) pick = recallChoose(prefer(L.concat(num > 1 ? recallPrevGroups(course, num, 0) : [])));
+    return pick;
+  }
   if(entry.kind === 'A' && num > 1) pick = recallChoose(prefer(here.concat(recallPrevGroups(course, num, 0))));   // bare symbol: anything before this point, any lesson
   if(!pick && entry.kind === 'P' && num > 1){
     pick = recallChoose(prefer(recallPrevGroups(course, num, entry.pNum)));
@@ -3651,6 +3682,7 @@ function buildActiveLines(){
       if(hasSet){ list.push(mkEntry(0)); if(exists(1)) list.push(mkEntry(1)); if(exists(2)) list.push(mkEntry(2)); }
       else { list.push(mkEntry(null)); if(hasCasual) list.push(mkCasual()); else if(hasClit) list.push(mkClit()); }
     });
+    if(rc) recallAddHard(list, rc);   // 3-5-66: Hard mode adds extra callback markers
     if(rc && rc.needFrame) recallAddFrames(list, rc);   // 3-5-33: classic lesson 1 gets "how do you say" as first and last line
     if(rc && rc.frames3) recallAddFrames3(list, rc);   // 3-5-35: lesson 1 with callback symbols gets three taught frames at the top
   }
@@ -6611,6 +6643,15 @@ function compareSpeech(expectedText, heardText){
   const matched = dp[n][m];
   return { charMode, exp, heardAll, expHit, heardHit, matched, total:n, ok: n>0 && matched/n >= 0.8 };
 }
+// 3-5-66: HARD MODE (off by default, remembered per app). See the 3-5-66 note at the top of this file and recallResolve / recallAddHard.
+function hardModeOn(){ try{ return localStorage.getItem(APP_ID + ':hardMode') === '1'; }catch(e){ return false; } }
+(function initHardMode(){
+  const box = document.getElementById('hardModeToggle'); if(!box) return;
+  box.checked = hardModeOn();
+  box.addEventListener('click', e => e.stopPropagation());
+  box.addEventListener('change', () => { try{ localStorage.setItem(APP_ID + ':hardMode', box.checked ? '1' : '0'); }catch(e){} });
+  const lab = document.getElementById('hardModeLabel'); if(lab) lab.addEventListener('click', e => e.stopPropagation());
+})();
 // 3-5-47: OPTIONAL AUTO-CONTINUE (Practice only, off by default, remembered per app). When the mic hears a match, "Got it" is pressed for the learner after a short beat.
 // Nothing changes unless the little tick under the mic button is on.
 function autoNextOn(){ try{ return localStorage.getItem(APP_ID + ':autoNext') === '1'; }catch(e){ return false; } }
@@ -7438,6 +7479,7 @@ function applyCourseFlags(course){
   const hideStyle = narrator || !!course.hideStyleToggle;
   byId('drillStyleWrap').classList.toggle('hidden', hideStyle);
   document.body.classList.toggle('no-style-pills', hideStyle);
+  { const hm = byId('hardModeLabel'); if(hm) hm.classList.toggle('hidden', narrator || !!course.multiLang || !!(course.recall && course.recall.off)); }   // 3-5-66: Hard mode only where callbacks exist
   if(course.hideLangControls){
     byId('langPairCaption').classList.add('hidden');
     byId('langPairGrid').classList.add('hidden');

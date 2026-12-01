@@ -357,6 +357,15 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     background: var(--install-bg);
   }
   #iosInstructions strong { color: var(--install-color); }
+  #tvApkLink {
+    display: none;
+    text-align: center;
+    margin-top: 6px;
+    color: var(--install-color);
+    font-size: clamp(12px, 1.6vw, 15px);
+    font-weight: 700;
+    text-decoration: underline;
+  }
   #installedNote {
     display: none;
     text-align: center;
@@ -653,6 +662,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <strong>iPhone:</strong> Toca el ícono Compartir <strong>⬆️</strong>, luego toca <strong>"Agregar a inicio."</strong>
       </div>
       <div id="installedNote">✅ Already saved to your home screen / Ya está guardada en tu pantalla de inicio</div>
+      <a id="tvApkLink" href="Fayne.apk" download="Fayne.apk">📺 Install on Android TV · Instalar en Android TV</a>
     </div>
 
     <div class="body-area">
@@ -933,6 +943,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   })();
 
   var installBtn = document.getElementById('installBtn');
+  var tvApkLink = document.getElementById('tvApkLink');
+  if (tvApkLink && /Android/i.test(navigator.userAgent || '')) tvApkLink.style.display = 'block';   // 3-5-66: Android only; Fayne.apk sits in the same folder
   var iosInstructions = document.getElementById('iosInstructions');
   var installedNote = document.getElementById('installedNote');
 
@@ -1786,7 +1798,7 @@ if(n){var sub=document.querySelector('#installBtn .sub');if(sub)sub.style.displa
   el.setAttribute('data-label',lab);el.setAttribute('aria-label',lab+suf);});}
 }catch(e){}})();
 </script>
-<div id="appVersionBadge" aria-hidden="true" translate="no">v3.5.65</div>
+<div id="appVersionBadge" aria-hidden="true" translate="no">v3.5.66</div>
 <style id="tvFocus">
 /* 3-5-64: TV remote / keyboard focus. Thick yellow ring (black just inside it) so the selected item shows on the orange pages. */
 :focus-visible, html.kbd :focus{ outline:6px solid #FFD400 !important; outline-offset:3px !important; box-shadow:0 0 0 3px #1a1a1a !important; }
